@@ -32,8 +32,8 @@ jobs:
           cd ~/twrp
           source build/envsetup.sh
           export TARGET_PRODUCT=omni_astar-m708cs
-export TARGET_BUILD_VARIANT=user
-          mka recoveryimage -j4
+               export TARGET_BUILD_VARIANT=user
+               mka recoveryimage -j4
 
       - name: Upload
         uses: actions/upload-artifact@v4
