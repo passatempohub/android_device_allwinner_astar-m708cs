@@ -16,9 +16,9 @@ $(call inherit-product, device/allwinner/astar-m708cs/device.mk)
 
 PRODUCT_DEVICE := astar-m708cs
 PRODUCT_NAME := omni_astar-m708cs
-PRODUCT_BRAND := Allwinner
-PRODUCT_MODEL := QUAD-CORE A33 m708cs
-PRODUCT_MANUFACTURER := allwinner
+PRODUCT_BRAND := Multilaser
+PRODUCT_MODEL := M7S Plus
+PRODUCT_MANUFACTURER := Multilaser
 
 PRODUCT_GMS_CLIENTID_BASE := android-allwinner
 
