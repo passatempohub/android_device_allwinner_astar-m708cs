@@ -31,7 +31,8 @@ jobs:
         run: |
           cd ~/twrp
           source build/envsetup.sh
-          lunch omni_astar-m708cs-eng
+          export TARGET_PRODUCT=omni_astar-m708cs
+export TARGET_BUILD_VARIANT=user
           mka recoveryimage -j4
 
       - name: Upload
