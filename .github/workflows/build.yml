@@ -25,15 +25,13 @@ jobs:
         run: |
           mkdir -p ~/twrp/device/allwinner/astar-m708cs
           cp -r $GITHUB_WORKSPACE/* ~/twrp/device/allwinner/astar-m708cs/
-        
 
       - name: Build
         run: |
           cd ~/twrp
           source build/envsetup.sh
-          export TARGET_PRODUCT=omni_astar-m708cs
-               export TARGET_BUILD_VARIANT=user
-               mka recoveryimage -j4
+          lunch omni_astar-m708cs-user
+          mka recoveryimage -j4
 
       - name: Upload
         uses: actions/upload-artifact@v4
