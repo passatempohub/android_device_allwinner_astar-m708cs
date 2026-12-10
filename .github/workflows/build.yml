@@ -41,7 +41,7 @@ jobs:
           cp -r "$GITHUB_WORKSPACE"/* ~/twrp/device/allwinner/astar-m708cs/
           ls -la ~/twrp/device/allwinner/astar-m708cs/
           test -f ~/twrp/device/allwinner/astar-m708cs/AndroidProducts.mk
-          ln -s astar-m708cs ~/twrp/device/allwinner/astar_m708cs
+                    mkdir -p ~/twrp/device/allwinner/astar_m708cs
           echo '[]' > ~/twrp/device/allwinner/astar_m708cs/omni.dependencies
       - name: Build
         run: |
