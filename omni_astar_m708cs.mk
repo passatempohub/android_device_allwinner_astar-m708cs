@@ -15,7 +15,7 @@ $(call inherit-product, vendor/omni/config/common.mk)
 $(call inherit-product, device/allwinner/astar-m708cs/device.mk)
 
 PRODUCT_DEVICE := astar-m708cs
-PRODUCT_NAME := omni_astar_m708cs
+PRODUCT_NAME := omni_astar-m708cs
 PRODUCT_BRAND := Multilaser
 PRODUCT_MODEL := M7S Plus
 PRODUCT_MANUFACTURER := Multilaser
