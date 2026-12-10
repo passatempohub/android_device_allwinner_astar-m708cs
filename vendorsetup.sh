@@ -5,6 +5,6 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 
-add_lunch_combo omni_astar-m708cs-user
-add_lunch_combo omni_astar-m708cs-userdebug
-add_lunch_combo omni_astar-m708cs-eng
+add_lunch_combo omni_astar_m708cs-user
+add_lunch_combo omni_astar_m708cs-userdebug
+add_lunch_combo omni_astar_m708cs-eng
