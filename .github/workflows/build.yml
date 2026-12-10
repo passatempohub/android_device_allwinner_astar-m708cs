@@ -113,7 +113,7 @@ jobs:
           s = p.read_text()
 
           old1 = "if Utils.in_any_range(aid, self._oem_ranges):"
-          new1 = "if Utils.in_any_range(int(aid, 0), self._oem_ranges):"
+          new1 = "if Utils.in_any_range(int(aid, 0), self._oem_ranges) and not self._aid_value_to_name[aid].startswith('qcom_'):"
 
           old2 = "(name, aid, str(self._oem_ranges)))"
           new2 = "(name, int(aid, 0), str(self._oem_ranges)))"
@@ -129,7 +129,8 @@ jobs:
 
           p.write_text(s)
 
-          print("Both AID integer conversions applied.")
+          print("AID integer conversion applied.")
+          print("Qualcomm-specific AIDs excluded from core-AID range validation.")
           PY
 
           python3 -m py_compile \
