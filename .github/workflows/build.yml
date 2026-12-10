@@ -1,4 +1,3 @@
-
 name: Build TWRP
 
 on:
@@ -108,6 +107,25 @@ jobs:
             build/make/tools/post_process_props.py \
             external/clang/clang-version-inc.py \
             bionic/libc/fs_config_generator.py
+
+          echo "=== APPLYING AID CONVERSION FIX ==="
+
+          python3 - <<'PY'
+          from pathlib import Path
+
+          p = Path("bionic/libc/fs_config_generator.py")
+          s = p.read_text()
+
+          old = "if Utils.in_any_range(aid, self._oem_ranges):"
+          new = "if Utils.in_any_range(int(aid, 0), self._oem_ranges):"
+
+          if old not in s:
+              raise SystemExit("ERROR: Original code not found")
+
+          p.write_text(s.replace(old, new, 1))
+
+          print("AID conversion fix applied.")
+          PY
 
           echo "=== CHECKING PYTHON SYNTAX ==="
 
