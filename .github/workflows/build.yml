@@ -44,19 +44,12 @@ jobs:
           mkdir -p ~/twrp/device/allwinner/astar_m708cs
           echo '[]' > ~/twrp/device/allwinner/astar_m708cs/omni.dependencies
 
-      - name: Build
+      - name: Diagnose Python zlib
         run: |
           cd ~/twrp
-          export PATH="$PWD/prebuilts/python/linux-x86/2.7.5/bin:$PATH"
-                    python -c "import zlib; print('ZLIB OK:', zlib.ZLIB_VERSION)"
-          export ALLOW_MISSING_DEPENDENCIES=true
-          source build/envsetup.sh
-          grep -RIn "TARGET_PLATFORM_VERSION" device/allwinner/astar-m708cs vendor/omni build/make/core --include="*.mk" --include="*.sh" --exclude-dir=".git" || true
-          lunch omni_astar_m708cs-userdebug
-          mka recoveryimage -j4
-
-      - name: Upload
-        uses: actions/upload-artifact@v4
-        with:
-          name: twrp-m7s-plus
-          path: /home/runner/twrp/out/target/product/astar-m708cs/recovery.img
+          echo "=== PYTHON 3 ==="
+          /usr/bin/python3 --version
+          /usr/bin/python3 -c "import zlib; print('PYTHON 3 ZLIB OK:', zlib.ZLIB_VERSION)"
+          echo "=== PYTHON 2.7.5 ==="
+          prebuilts/python/linux-x86/2.7.5/bin/python -c "import zlib; print('PYTHON 2 ZLIB OK:', zlib.ZLIB_VERSION)" || true
+          echo "=== DIAGNOSTIC COMPLETE ==="
