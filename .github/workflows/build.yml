@@ -35,10 +35,16 @@ jobs:
 
         
 
-      - name: Copy device tree
+            - name: Copy device tree
         run: |
           mkdir -p ~/twrp/device/allwinner/astar-m708cs
           cp -r $GITHUB_WORKSPACE/* ~/twrp/device/allwinner/astar-m708cs/
+          ls -la ~/twrp/device/allwinner/astar-m708cs/
+          test -f ~/twrp/device/allwinner/astar-m708cs/AndroidProducts.mk
+        
+         
+          
+        
           
       - name: Build
         run: |
