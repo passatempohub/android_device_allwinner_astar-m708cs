@@ -39,8 +39,7 @@ jobs:
         run: |
           mkdir -p ~/twrp/device/allwinner/astar-m708cs
           cp -r $GITHUB_WORKSPACE/* ~/twrp/device/allwinner/astar-m708cs/
-
-      
+          
       - name: Build
         run: |
           cd ~/twrp
@@ -48,9 +47,9 @@ jobs:
           export ALLOW_MISSING_DEPENDENCIES=true
           source build/envsetup.sh
           grep -RIn "TARGET_PLATFORM_VERSION" device/allwinner/astar-m708cs vendor/omni build/make/core --include="*.mk" --include="*.sh" --exclude-dir=".git" || true
-          exit 0
           lunch omni_astar_m708cs-userdebug
           mka recoveryimage -j4
+
 
 
       - name: Upload
