@@ -97,8 +97,26 @@ jobs:
           file "$DEVICE/prebuilt/kernel"
           ls -lh "$DEVICE/prebuilt/kernel"
 
-      - name: Adapt legacy script for Python 3
+      
+      - name: Adapt legacy scripts for Python 3
         run: |
+          cd ~/twrp
+
+          echo "=== CONVERTING LEGACY PYTHON SCRIPTS ==="
+
+          python3 -m lib2to3 -w -n \
+            build/make/tools/check_radio_versions.py \
+            build/make/tools/post_process_props.py
+
+          echo "=== CHECKING PYTHON SYNTAX ==="
+
+          python3 -m py_compile \
+            build/make/tools/check_radio_versions.py \
+            build/make/tools/post_process_props.py
+
+          echo "=== CONVERSION COMPLETE ==="
+
+        
           cd ~/twrp
 
           echo "=== CONVERTING check_radio_versions.py ==="
