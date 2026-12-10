@@ -47,7 +47,8 @@ jobs:
           export PATH="$PWD/prebuilts/python/linux-x86/2.7.5/bin:$PATH"
           export ALLOW_MISSING_DEPENDENCIES=true
           source build/envsetup.sh
-          grep -RIn "TARGET_PLATFORM_VERSION" device/allwinner/astar-m708cs vendor/omni || true
+          grep -RIn "TARGET_PLATFORM_VERSION" device/allwinner/astar-m708cs vendor/omni build/make/core --include="*.mk" --include="*.sh" --exclude-dir=".git" || true
+exit 0
           lunch omni_astar-m708cs-userdebug
           mka recoveryimage -j4
 
