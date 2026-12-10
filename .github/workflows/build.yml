@@ -15,14 +15,28 @@ jobs:
       - name: Install deps
         run: |
           sudo apt-get update
-          sudo apt-get install -y git repo python3 bc bison build-essential ccache curl flex g++-multilib gcc-multilib gnupg gperf imagemagick lib32ncurses5-dev lib32readline-dev lib32z1-dev liblz4-tool libncurses5 libncurses5-dev libsdl1.2-dev libssl-dev libxml2 libxml2-utils lzop pngcrush rsync schedtool squashfs-tools xsltproc zip zlib1g-dev abootimg
+          sudo apt-get install -y \
+            git repo python3 python3-lib2to3 \
+            bc bison build-essential ccache curl flex \
+            g++-multilib gcc-multilib gnupg gperf \
+            imagemagick lib32ncurses5-dev lib32readline-dev \
+            lib32z1-dev liblz4-tool libncurses5 \
+            libncurses5-dev libsdl1.2-dev libssl-dev \
+            libxml2 libxml2-utils lzop pngcrush rsync \
+            schedtool squashfs-tools xsltproc zip \
+            zlib1g-dev abootimg
 
       - name: Sync source
         run: |
           mkdir -p ~/twrp
           cd ~/twrp
-          repo init -u https://github.com/minimal-manifest-twrp/platform_manifest_twrp_omni.git -b twrp-9.0 --depth=1
+
+          repo init \
+            -u https://github.com/minimal-manifest-twrp/platform_manifest_twrp_omni.git \
+            -b twrp-9.0 --depth=1
+
           mkdir -p .repo/local_manifests
+
           cat > .repo/local_manifests/roomservice.xml <<'EOF'
           <?xml version="1.0" encoding="UTF-8"?>
           <manifest>
@@ -33,22 +47,28 @@ jobs:
                      revision="astar_m708cs-eng-6.0.1-MOB30R-20170602-test-keys" />
           </manifest>
           EOF
+
           repo sync -j4 --force-sync
 
       - name: Copy device tree
         run: |
           mkdir -p ~/twrp/device/allwinner/astar-m708cs
-          cp -r "$GITHUB_WORKSPACE"/* ~/twrp/device/allwinner/astar-m708cs/
+
+          cp -r "$GITHUB_WORKSPACE"/* \
+            ~/twrp/device/allwinner/astar-m708cs/
+
           ls -la ~/twrp/device/allwinner/astar-m708cs/
+
           test -f ~/twrp/device/allwinner/astar-m708cs/AndroidProducts.mk
+
           mkdir -p ~/twrp/device/allwinner/astar_m708cs
           echo '[]' > ~/twrp/device/allwinner/astar_m708cs/omni.dependencies
 
-      - name: Extrair kernel do boot.img
+      - name: Extract kernel from boot.img
         run: |
           DEVICE=~/twrp/device/allwinner/astar-m708cs
 
-          echo "=== VERIFICANDO BOOT.IMG ==="
+          echo "=== CHECKING BOOT.IMG ==="
           test -s "$DEVICE/boot.img"
 
           mkdir -p /tmp/boot_out
@@ -56,13 +76,12 @@ jobs:
 
           cd /tmp/boot_out
 
-          echo "=== EXTRAINDO BOOT.IMG ==="
           abootimg -x "$DEVICE/boot.img"
 
-          echo "=== CONFIGURAÇÃO DO BOOT ==="
+          echo "=== BOOT CONFIGURATION ==="
           cat bootimg.cfg
 
-          echo "=== ARQUIVOS EXTRAÍDOS ==="
+          echo "=== EXTRACTED FILES ==="
           ls -lh
 
           if [ -s zImage ]; then
@@ -70,21 +89,47 @@ jobs:
           elif [ -s Image ]; then
             cp Image "$DEVICE/prebuilt/kernel"
           else
-            echo "ERRO: kernel não encontrado como zImage ou Image."
+            echo "ERROR: Kernel not found as zImage or Image."
             exit 1
           fi
 
-          echo "=== KERNEL PREPARADO ==="
+          echo "=== PREBUILT KERNEL ==="
           file "$DEVICE/prebuilt/kernel"
           ls -lh "$DEVICE/prebuilt/kernel"
+
+      - name: Adapt legacy script for Python 3
+        run: |
+          cd ~/twrp
+
+          echo "=== CONVERTING check_radio_versions.py ==="
+
+          python3 -m lib2to3 -w -n \
+            build/make/tools/check_radio_versions.py
+
+          echo "=== CHECKING PYTHON SYNTAX ==="
+
+          python3 -m py_compile \
+            build/make/tools/check_radio_versions.py
+
+          echo "=== CONVERSION COMPLETE ==="
 
       - name: Build
         run: |
           cd ~/twrp
-          export PATH="/usr/bin:$PATH"
+
+          mkdir -p "$HOME/python3-bin"
+          ln -sf "$(command -v python3)" "$HOME/python3-bin/python"
+
+          export PATH="$HOME/python3-bin:/usr/bin:$PATH"
           export ALLOW_MISSING_DEPENDENCIES=true
+
+          python --version
+          python3 --version
+
           source build/envsetup.sh
+
           lunch omni_astar_m708cs-userdebug
+
           mka recoveryimage -j4
 
       - name: Upload
