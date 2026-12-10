@@ -1,3 +1,4 @@
+
 name: Build TWRP
 
 on:
@@ -43,15 +44,39 @@ jobs:
           mkdir -p ~/twrp/device/allwinner/astar_m708cs
           echo '[]' > ~/twrp/device/allwinner/astar_m708cs/omni.dependencies
 
-      - name: Extrair kernel puro do boot.img
+      - name: Extrair kernel do boot.img
         run: |
+          DEVICE=~/twrp/device/allwinner/astar-m708cs
+
+          echo "=== VERIFICANDO BOOT.IMG ==="
+          test -s "$DEVICE/boot.img"
+
           mkdir -p /tmp/boot_out
+          mkdir -p "$DEVICE/prebuilt"
+
           cd /tmp/boot_out
-          abootimg -x ~/twrp/device/allwinner/astar-m708cs/boot.img
-          echo "=== PARAMETROS DO SEU TABLET (BOOTIMG.CFG) ==="
+
+          echo "=== EXTRAINDO BOOT.IMG ==="
+          abootimg -x "$DEVICE/boot.img"
+
+          echo "=== CONFIGURAÇÃO DO BOOT ==="
           cat bootimg.cfg
-          echo "==============================================="
-          cp zImage ~/twrp/device/allwinner/astar-m708cs/prebuilt/kernel
+
+          echo "=== ARQUIVOS EXTRAÍDOS ==="
+          ls -lh
+
+          if [ -s zImage ]; then
+            cp zImage "$DEVICE/prebuilt/kernel"
+          elif [ -s Image ]; then
+            cp Image "$DEVICE/prebuilt/kernel"
+          else
+            echo "ERRO: kernel não encontrado como zImage ou Image."
+            exit 1
+          fi
+
+          echo "=== KERNEL PREPARADO ==="
+          file "$DEVICE/prebuilt/kernel"
+          ls -lh "$DEVICE/prebuilt/kernel"
 
       - name: Build
         run: |
