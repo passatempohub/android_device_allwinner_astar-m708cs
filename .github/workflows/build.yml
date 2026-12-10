@@ -100,15 +100,11 @@ jobs:
         run: |
           cd ~/twrp
 
-          echo "=== CONVERTING LEGACY PYTHON SCRIPTS ==="
-
           python3 -m lib2to3 -w -n \
             build/make/tools/check_radio_versions.py \
             build/make/tools/post_process_props.py \
             external/clang/clang-version-inc.py \
             bionic/libc/fs_config_generator.py
-
-          echo "=== APPLYING AID CONVERSION FIX ==="
 
           python3 - <<'PY'
           from pathlib import Path
@@ -116,26 +112,31 @@ jobs:
           p = Path("bionic/libc/fs_config_generator.py")
           s = p.read_text()
 
-          old = "if Utils.in_any_range(aid, self._oem_ranges):"
-          new = "if Utils.in_any_range(int(aid, 0), self._oem_ranges):"
+          old1 = "if Utils.in_any_range(aid, self._oem_ranges):"
+          new1 = "if Utils.in_any_range(int(aid, 0), self._oem_ranges):"
 
-          if old not in s:
-              raise SystemExit("ERROR: Original code not found")
+          old2 = "(name, aid, str(self._oem_ranges)))"
+          new2 = "(name, int(aid, 0), str(self._oem_ranges)))"
 
-          p.write_text(s.replace(old, new, 1))
+          if old1 not in s:
+              raise SystemExit("ERROR: Comparison code not found")
 
-          print("AID conversion fix applied.")
+          if old2 not in s:
+              raise SystemExit("ERROR: Error-message code not found")
+
+          s = s.replace(old1, new1, 1)
+          s = s.replace(old2, new2, 1)
+
+          p.write_text(s)
+
+          print("Both AID integer conversions applied.")
           PY
-
-          echo "=== CHECKING PYTHON SYNTAX ==="
 
           python3 -m py_compile \
             build/make/tools/check_radio_versions.py \
             build/make/tools/post_process_props.py \
             external/clang/clang-version-inc.py \
             bionic/libc/fs_config_generator.py
-
-          echo "=== CONVERSION COMPLETE ==="
 
       - name: Build
         run: |
