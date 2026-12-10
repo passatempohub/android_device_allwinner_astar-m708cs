@@ -43,6 +43,7 @@ jobs:
       - name: Build
         run: |
           cd ~/twrp
+          python --version 
           export PATH="$PWD/prebuilts/python/linux-x86/2.7.5/bin:$PATH"
           export ALLOW_MISSING_DEPENDENCIES=true
           source build/envsetup.sh
