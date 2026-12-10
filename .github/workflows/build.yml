@@ -105,13 +105,15 @@ jobs:
 
           python3 -m lib2to3 -w -n \
             build/make/tools/check_radio_versions.py \
-            build/make/tools/post_process_props.py
+            build/make/tools/post_process_props.py \
+            external/clang/clang-version-inc.py
 
           echo "=== CHECKING PYTHON SYNTAX ==="
 
           python3 -m py_compile \
             build/make/tools/check_radio_versions.py \
-            build/make/tools/post_process_props.py
+            build/make/tools/post_process_props.py \
+            external/clang/clang-version-inc.py
 
           echo "=== CONVERSION COMPLETE ==="
 
