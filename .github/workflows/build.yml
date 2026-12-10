@@ -43,13 +43,14 @@ jobs:
           test -f ~/twrp/device/allwinner/astar-m708cs/AndroidProducts.mk
           mkdir -p ~/twrp/device/allwinner/astar_m708cs
           echo '[]' > ~/twrp/device/allwinner/astar_m708cs/omni.dependencies
+                    echo '[]' > ~/twrp/device/allwinner/astar_m708cs/omni.dependencies
 
-      - name: Diagnose Python zlib
+
+      - name: Test Python 3 compatibility
         run: |
           cd ~/twrp
-          echo "=== PYTHON 3 ==="
-          /usr/bin/python3 --version
-          /usr/bin/python3 -c "import zlib; print('PYTHON 3 ZLIB OK:', zlib.ZLIB_VERSION)"
-          echo "=== PYTHON 2.7.5 ==="
-          prebuilts/python/linux-x86/2.7.5/bin/python -c "import zlib; print('PYTHON 2 ZLIB OK:', zlib.ZLIB_VERSION)" || true
-          echo "=== DIAGNOSTIC COMPLETE ==="
+          export PATH="/usr/bin:$PATH"
+          python3 --version
+          python3 -c "import zlib; print('PYTHON 3 ZLIB OK:', zlib.ZLIB_VERSION)"
+          source build/envsetup.sh
+          echo "=== TESTE CONCLUIDO ==="
