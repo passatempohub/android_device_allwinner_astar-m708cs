@@ -31,37 +31,25 @@ jobs:
           cd ~/twrp
 
           repo init \
-            -u https://github.com/minimal-manifest-twrp/platform_manifest_twrp_omni.git \
+            -u https://github.com \
             -b twrp-9.0 --depth=1
-
-          mkdir -p .repo/local_manifests
-
-          cat > .repo/local_manifests/roomservice.xml <<'EOF'
-          <?xml version="1.0" encoding="UTF-8"?>
-          <manifest>
-            <remote name="github" fetch="https://github.com/" />
-            <project name="passatempohub/android_device_allwinner_astar-m708cs"
-                     path="device/allwinner/astar-m708cs"
-                     remote="github"
-                     revision="astar_m708cs-eng-6.0.1-MOB30R-20170602-test-keys" />
-          </manifest>
-          EOF
 
           repo sync -j4 --force-sync
 
       - name: Copy device tree
         run: |
-          mkdir -p ~/twrp/device/allwinner/astar-m708cs
+          DEVICE=~/twrp/device/allwinner/astar-m708cs
 
-          cp -r "$GITHUB_WORKSPACE"/* \
-            ~/twrp/device/allwinner/astar-m708cs/
+          rm -rf "$DEVICE"
+          mkdir -p "$DEVICE"
 
-          ls -la ~/twrp/device/allwinner/astar-m708cs/
+          cp -r "$GITHUB_WORKSPACE"/. "$DEVICE"/
+          rm -rf "$DEVICE/.git"
 
-          test -f ~/twrp/device/allwinner/astar-m708cs/AndroidProducts.mk
+          ls -la "$DEVICE"
+          test -f "$DEVICE/AndroidProducts.mk"
 
-          mkdir -p ~/twrp/device/allwinner/astar_m708cs
-          echo '[]' > ~/twrp/device/allwinner/astar_m708cs/omni.dependencies
+          echo '[]' > "$DEVICE/omni.dependencies"
 
       - name: Extract kernel from boot.img
         run: |
@@ -70,11 +58,10 @@ jobs:
           echo "=== CHECKING BOOT.IMG ==="
           test -s "$DEVICE/boot.img"
 
-          mkdir -p /tmp/boot_out
-          mkdir -p "$DEVICE/prebuilt"
+          rm -rf /tmp/boot_out "$DEVICE/prebuilt"
+          mkdir -p /tmp/boot_out "$DEVICE/prebuilt"
 
           cd /tmp/boot_out
-
           abootimg -x "$DEVICE/boot.img"
 
           echo "=== BOOT CONFIGURATION ==="
@@ -92,9 +79,16 @@ jobs:
             exit 1
           fi
 
+          if [ -s stage2 ]; then
+            cp stage2 "$DEVICE/prebuilt/stage2"
+          fi
+
           echo "=== PREBUILT KERNEL ==="
           file "$DEVICE/prebuilt/kernel"
           ls -lh "$DEVICE/prebuilt/kernel"
+
+          echo "=== KERNEL VERSION CHECK ==="
+          strings "$DEVICE/prebuilt/kernel" | grep -m 3 "Linux version" || true
 
       - name: Adapt legacy scripts for Python 3
         run: |
@@ -153,13 +147,14 @@ jobs:
           python3 --version
 
           source build/envsetup.sh
-
           lunch omni_astar_m708cs-userdebug
-
           mka recoveryimage -j4
+
+          echo "=== GENERATED RECOVERY SIZE ==="
+          ls -lh out/target/product/*/recovery.img
 
       - name: Upload
         uses: actions/upload-artifact@v4
         with:
           name: twrp-m7s-plus
-          path: /home/runner/twrp/out/target/product/astar-m708cs/recovery.img
+          path: /home/runner/twrp/out/target/product/*/recovery.img
