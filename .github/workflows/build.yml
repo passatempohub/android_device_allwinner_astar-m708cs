@@ -6,7 +6,6 @@ on:
 jobs:
   build:
     runs-on: ubuntu-22.04
-
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -29,47 +28,37 @@ jobs:
         run: |
           mkdir -p ~/twrp
           cd ~/twrp
-
           repo init \
             -u https://github.com/minimal-manifest-twrp/platform_manifest_twrp_omni.git \
             -b twrp-9.0 --depth=1
-
           repo sync -j4 --force-sync
 
       - name: Copy device tree
         run: |
           DEVICE=~/twrp/device/allwinner/astar-m708cs
-
           rm -rf "$DEVICE"
           mkdir -p "$DEVICE"
-
           cp -r "$GITHUB_WORKSPACE"/. "$DEVICE"/
           rm -rf "$DEVICE/.git"
-
           ls -la "$DEVICE"
           test -f "$DEVICE/AndroidProducts.mk"
-
           echo '[]' > "$DEVICE/omni.dependencies"
+          mv ~/twrp/device/allwinner/astar-m708cs ~/twrp/device/allwinner/astar_m708cs
+          sed -i 's/astar-m708cs/astar_m708cs/g' ~/twrp/device/allwinner/astar_m708cs/BoardConfig.mk ~/twrp/device/allwinner/astar_m708cs/device.mk ~/twrp/device/allwinner/astar_m708cs/omni_astar_m708cs.mk
 
       - name: Extract kernel from boot.img
         run: |
-          DEVICE=~/twrp/device/allwinner/astar-m708cs
-
+          DEVICE=~/twrp/device/allwinner/astar_m708cs
           echo "=== CHECKING BOOT.IMG ==="
           test -s "$DEVICE/boot.img"
-
           rm -rf /tmp/boot_out "$DEVICE/prebuilt"
           mkdir -p /tmp/boot_out "$DEVICE/prebuilt"
-
           cd /tmp/boot_out
           abootimg -x "$DEVICE/boot.img"
-
           echo "=== BOOT CONFIGURATION ==="
           cat bootimg.cfg
-
           echo "=== EXTRACTED FILES ==="
           ls -lh
-
           if [ -s zImage ]; then
             cp zImage "$DEVICE/prebuilt/kernel"
           elif [ -s Image ]; then
@@ -78,55 +67,41 @@ jobs:
             echo "ERROR: Kernel not found as zImage or Image."
             exit 1
           fi
-
           if [ -s stage2 ]; then
             cp stage2 "$DEVICE/prebuilt/stage2"
           fi
-
           echo "=== PREBUILT KERNEL ==="
           file "$DEVICE/prebuilt/kernel"
           ls -lh "$DEVICE/prebuilt/kernel"
-
           echo "=== KERNEL VERSION CHECK ==="
           strings "$DEVICE/prebuilt/kernel" | grep -m 3 "Linux version" || true
 
       - name: Adapt legacy scripts for Python 3
         run: |
           cd ~/twrp
-
           python3 -m lib2to3 -w -n \
             build/make/tools/check_radio_versions.py \
             build/make/tools/post_process_props.py \
             external/clang/clang-version-inc.py \
             bionic/libc/fs_config_generator.py
-
           python3 - <<'PY'
           from pathlib import Path
-
           p = Path("bionic/libc/fs_config_generator.py")
           s = p.read_text()
-
           old1 = "if Utils.in_any_range(aid, self._oem_ranges):"
           new1 = "if Utils.in_any_range(int(aid, 0), self._oem_ranges) and not self._aid_value_to_name[aid].startswith('qcom_'):"
-
           old2 = "(name, aid, str(self._oem_ranges)))"
           new2 = "(name, int(aid, 0), str(self._oem_ranges)))"
-
           if old1 not in s:
               raise SystemExit("ERROR: Comparison code not found")
-
           if old2 not in s:
               raise SystemExit("ERROR: Error-message code not found")
-
           s = s.replace(old1, new1, 1)
           s = s.replace(old2, new2, 1)
-
           p.write_text(s)
-
           print("AID integer conversion applied.")
           print("Qualcomm-specific AIDs excluded from core-AID range validation.")
           PY
-
           python3 -m py_compile \
             build/make/tools/check_radio_versions.py \
             build/make/tools/post_process_props.py \
@@ -136,20 +111,15 @@ jobs:
       - name: Build
         run: |
           cd ~/twrp
-
           mkdir -p "$HOME/python3-bin"
           ln -sf "$(command -v python3)" "$HOME/python3-bin/python"
-
           export PATH="$HOME/python3-bin:/usr/bin:$PATH"
           export ALLOW_MISSING_DEPENDENCIES=true
-
           python --version
           python3 --version
-
           source build/envsetup.sh
           lunch omni_astar_m708cs-userdebug
           mka recoveryimage -j4
-
           echo "=== GENERATED RECOVERY SIZE ==="
           ls -lh out/target/product/*/recovery.img
 
