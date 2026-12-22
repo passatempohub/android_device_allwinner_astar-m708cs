@@ -161,24 +161,33 @@ jobs:
           python2.7 --version
           source build/envsetup.sh
           lunch omni_astar_m708cs-userdebug
-          # Reconstrói o dumpkey.jar na mão: a geração automática
-          # entrega o jar sem a classe DumpPublicKey nesta máquina.
           mka dumpkey -j4 || true
-          echo "=== DUMPKEY ANTES ==="
-          ls -lh out/host/linux-x86/framework/dumpkey.jar || true
-          unzip -l out/host/linux-x86/framework/dumpkey.jar || true
-          find build -path '*dumpkey*' -name '*.java' | head -20
+          echo "=== PROCURANDO DumpPublicKey.java ==="
+          find . -name 'DumpPublicKey.java' -not -path './out/*' | head -20
+          DUMPKEY_SRC=$(find . -name 'DumpPublicKey.java' -not -path './out/*' | head -1)
+          test -n "$DUMPKEY_SRC"
+          echo "Fonte: $DUMPKEY_SRC"
           rm -rf /tmp/dumpkey-classes
           mkdir -p /tmp/dumpkey-classes
-          find build -path '*dumpkey*' -name '*.java' > /tmp/dumpkey-sources.txt
-          cat /tmp/dumpkey-sources.txt
-          "$JAVA_HOME/bin/javac" -d /tmp/dumpkey-classes @/tmp/dumpkey-sources.txt
+          "$JAVA_HOME/bin/javac" -cp out/host/linux-x86/framework/dumpkey.jar -d /tmp/dumpkey-classes "$DUMPKEY_SRC"
           find /tmp/dumpkey-classes -name '*.class'
           printf 'Main-Class: com.android.dumpkey.DumpPublicKey\n' > /tmp/dumpkey-manifest.txt
           mkdir -p out/host/linux-x86/framework
-          "$JAVA_HOME/bin/jar" cfm out/host/linux-x86/framework/dumpkey.jar /tmp/dumpkey-manifest.txt -C /tmp/dumpkey-classes .
+          cp out/host/linux-x86/framework/dumpkey.jar /tmp/dumpkey-original.jar
+          cd /tmp/dumpkey-classes
+          "$JAVA_HOME/bin/jar" uf /tmp/dumpkey-original.jar com/android/dumpkey/*.class
+          cd ~/twrp
+          "$JAVA_HOME/bin/jar" cfm out/host/linux-x86/framework/dumpkey.jar /tmp/dumpkey-manifest.txt -C /tmp/dumpkey-classes . || cp /tmp/dumpkey-original.jar out/host/linux-x86/framework/dumpkey.jar
+          # Garante classe + manifesto no jar final
+          cd /tmp
+          rm -rf dumpkey-merge && mkdir dumpkey-merge && cd dumpkey-merge
+          "$JAVA_HOME/bin/jar" xf /tmp/dumpkey-original.jar
+          cp -r /tmp/dumpkey-classes/com .
+          printf 'Manifest-Version: 1.0\nMain-Class: com.android.dumpkey.DumpPublicKey\n' > META-INF/MANIFEST.MF
+          "$JAVA_HOME/bin/jar" cfm ~/twrp/out/host/linux-x86/framework/dumpkey.jar META-INF/MANIFEST.MF -C . .
+          cd ~/twrp
           echo "=== DUMPKEY DEPOIS ==="
-          unzip -l out/host/linux-x86/framework/dumpkey.jar
+          unzip -l out/host/linux-x86/framework/dumpkey.jar | grep -i dumpkey
           "$JAVA_HOME/bin/java" -jar out/host/linux-x86/framework/dumpkey.jar build/target/product/security/testkey.x509.pem > /tmp/ota-keys-test.txt
           head -c 200 /tmp/ota-keys-test.txt; echo
           touch out/host/linux-x86/framework/dumpkey.jar
