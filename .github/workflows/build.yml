@@ -49,10 +49,12 @@ jobs:
       - name: Apply Paw purple theme
         run: |
           DEVICE=~/twrp/device/allwinner/astar_m708cs
-          # O tema vem no zip inteiro na raiz do repositorio
           test -f "$DEVICE/tema-paw-twrp-m7s.zip"
           cd "$DEVICE"
           unzip -o tema-paw-twrp-m7s.zip
+          # O zip traz um BoardConfig.mk com hifen; reaplica a correcao
+          sed -i 's/astar-m708cs/astar_m708cs/g' "$DEVICE/BoardConfig.mk" "$DEVICE/device.mk" "$DEVICE/omni_astar_m708cs.mk"
+          grep DEVICE_PATH "$DEVICE/BoardConfig.mk"
           test -d "$DEVICE/twrp-theme-images/images"
           rm -rf "$DEVICE/twrp-theme"
           mkdir -p "$DEVICE/twrp-theme"
