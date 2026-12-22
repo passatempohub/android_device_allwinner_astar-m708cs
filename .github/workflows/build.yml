@@ -52,7 +52,6 @@ jobs:
           test -f "$DEVICE/tema-paw-twrp-m7s.zip"
           cd "$DEVICE"
           unzip -o tema-paw-twrp-m7s.zip
-          # O zip traz um BoardConfig.mk com hifen; reaplica a correcao
           sed -i 's/astar-m708cs/astar_m708cs/g' "$DEVICE/BoardConfig.mk" "$DEVICE/device.mk" "$DEVICE/omni_astar_m708cs.mk"
           grep DEVICE_PATH "$DEVICE/BoardConfig.mk"
           test -d "$DEVICE/twrp-theme-images/images"
@@ -162,6 +161,27 @@ jobs:
           python2.7 --version
           source build/envsetup.sh
           lunch omni_astar_m708cs-userdebug
+          # Reconstrói o dumpkey.jar na mão: a geração automática
+          # entrega o jar sem a classe DumpPublicKey nesta máquina.
+          mka dumpkey -j4 || true
+          echo "=== DUMPKEY ANTES ==="
+          ls -lh out/host/linux-x86/framework/dumpkey.jar || true
+          unzip -l out/host/linux-x86/framework/dumpkey.jar || true
+          find build -path '*dumpkey*' -name '*.java' | head -20
+          rm -rf /tmp/dumpkey-classes
+          mkdir -p /tmp/dumpkey-classes
+          find build -path '*dumpkey*' -name '*.java' > /tmp/dumpkey-sources.txt
+          cat /tmp/dumpkey-sources.txt
+          "$JAVA_HOME/bin/javac" -d /tmp/dumpkey-classes @/tmp/dumpkey-sources.txt
+          find /tmp/dumpkey-classes -name '*.class'
+          printf 'Main-Class: com.android.dumpkey.DumpPublicKey\n' > /tmp/dumpkey-manifest.txt
+          mkdir -p out/host/linux-x86/framework
+          "$JAVA_HOME/bin/jar" cfm out/host/linux-x86/framework/dumpkey.jar /tmp/dumpkey-manifest.txt -C /tmp/dumpkey-classes .
+          echo "=== DUMPKEY DEPOIS ==="
+          unzip -l out/host/linux-x86/framework/dumpkey.jar
+          "$JAVA_HOME/bin/java" -jar out/host/linux-x86/framework/dumpkey.jar build/target/product/security/testkey.x509.pem > /tmp/ota-keys-test.txt
+          head -c 200 /tmp/ota-keys-test.txt; echo
+          touch out/host/linux-x86/framework/dumpkey.jar
           mka recoveryimage -j4
           echo "=== GENERATED RECOVERY SIZE ==="
           ls -lh out/target/product/*/recovery.img
