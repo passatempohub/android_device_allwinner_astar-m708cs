@@ -21,7 +21,7 @@ jobs:
             lib32z1-dev liblz4-tool libncurses5 \
             libncurses5-dev libsdl1.2-dev libssl-dev \
             libxml2 libxml2-utils lzop pngcrush rsync \
-            schedtool squashfs-tools xsltproc zip \
+            schedtool squashfs-tools xsltproc zip unzip \
             zlib1g-dev abootimg
 
       - name: Sync source
@@ -45,6 +45,33 @@ jobs:
           echo '[]' > "$DEVICE/omni.dependencies"
           mv ~/twrp/device/allwinner/astar-m708cs ~/twrp/device/allwinner/astar_m708cs
           sed -i 's/astar-m708cs/astar_m708cs/g' ~/twrp/device/allwinner/astar_m708cs/BoardConfig.mk ~/twrp/device/allwinner/astar_m708cs/device.mk ~/twrp/device/allwinner/astar_m708cs/omni_astar_m708cs.mk
+
+      - name: Apply Paw purple theme
+        run: |
+          DEVICE=~/twrp/device/allwinner/astar_m708cs
+          # O tema vem no zip inteiro na raiz do repositorio
+          test -f "$DEVICE/tema-paw-twrp-m7s.zip"
+          cd "$DEVICE"
+          unzip -o tema-paw-twrp-m7s.zip
+          test -d "$DEVICE/twrp-theme-images/images"
+          rm -rf "$DEVICE/twrp-theme"
+          mkdir -p "$DEVICE/twrp-theme"
+          cp -r ~/twrp/bootable/recovery/gui/theme/portrait_hdpi/. "$DEVICE/twrp-theme/"
+          cp ~/twrp/bootable/recovery/gui/theme/common/portrait.xml "$DEVICE/twrp-theme/"
+          sed -i \
+            -e 's/#1A1A1A/#120826/g' \
+            -e 's/#0090CA30/#9D4EDD30/g' \
+            -e 's/#0090CA80/#9D4EDD80/g' \
+            -e 's/#0090CA/#9D4EDD/g' \
+            -e 's/#111111/#1B0F33/g' \
+            -e 's/TeamWin/Vinicios Morais Espindola/g' \
+            -e 's/Backup Naowz/Paw Recovery/g' \
+            -e 's/Default basic theme/Paw purple theme/g' \
+            "$DEVICE/twrp-theme/ui.xml" "$DEVICE/twrp-theme/portrait.xml" "$DEVICE/twrp-theme/splash.xml"
+          cp -f "$DEVICE/twrp-theme-images/images/"*.png "$DEVICE/twrp-theme/images/"
+          test -f "$DEVICE/twrp-theme/ui.xml"
+          test -f "$DEVICE/twrp-theme/portrait.xml"
+          ls -la "$DEVICE/twrp-theme" "$DEVICE/twrp-theme/images" | head -50
 
       - name: Extract kernel from boot.img
         run: |
@@ -113,8 +140,6 @@ jobs:
           cd ~/twrp
           export JAVA_HOME=/usr/lib/jvm/java-8-openjdk-amd64
           export PATH="$JAVA_HOME/bin:$PATH"
-          # O build chama prebuilts/jdk/jdk9/.../bin/java direto,
-          # ignorando o JAVA_HOME. Aponta esse Java interno pro Java 8.
           if [ -d prebuilts/jdk/jdk9/linux-x86/bin ]; then
             for tool in java javac jar; do
               if [ -e "prebuilts/jdk/jdk9/linux-x86/bin/$tool" ]; then
