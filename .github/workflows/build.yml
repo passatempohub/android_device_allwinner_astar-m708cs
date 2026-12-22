@@ -113,6 +113,17 @@ jobs:
           cd ~/twrp
           export JAVA_HOME=/usr/lib/jvm/java-8-openjdk-amd64
           export PATH="$JAVA_HOME/bin:$PATH"
+          # O build chama prebuilts/jdk/jdk9/.../bin/java direto,
+          # ignorando o JAVA_HOME. Aponta esse Java interno pro Java 8.
+          if [ -d prebuilts/jdk/jdk9/linux-x86/bin ]; then
+            for tool in java javac jar; do
+              if [ -e "prebuilts/jdk/jdk9/linux-x86/bin/$tool" ]; then
+                rm -f "prebuilts/jdk/jdk9/linux-x86/bin/$tool"
+                ln -s "$JAVA_HOME/bin/$tool" "prebuilts/jdk/jdk9/linux-x86/bin/$tool"
+              fi
+            done
+            prebuilts/jdk/jdk9/linux-x86/bin/java -version
+          fi
           mkdir -p "$HOME/python3-bin"
           ln -sf "$(command -v python3)" "$HOME/python3-bin/python"
           ln -sf "$(command -v python2.7 || command -v python2 || command -v python3)" "$HOME/python3-bin/python2.7"
