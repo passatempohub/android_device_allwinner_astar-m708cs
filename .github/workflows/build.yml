@@ -53,7 +53,8 @@ jobs:
           cd "$DEVICE"
           unzip -o tema-paw-twrp-m7s.zip
           sed -i 's/astar-m708cs/astar_m708cs/g' "$DEVICE/BoardConfig.mk" "$DEVICE/device.mk" "$DEVICE/omni_astar_m708cs.mk"
-          grep DEVICE_PATH "$DEVICE/BoardConfig.mk"
+          sed -i 's/TW_EXTRA_LANGUAGES := true/TW_EXTRA_LANGUAGES := false/' "$DEVICE/BoardConfig.mk"
+          grep -E 'DEVICE_PATH|TW_EXTRA_LANGUAGES' "$DEVICE/BoardConfig.mk"
           test -d "$DEVICE/twrp-theme-images/images"
           rm -rf "$DEVICE/twrp-theme"
           mkdir -p "$DEVICE/twrp-theme"
