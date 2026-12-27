@@ -1,11 +1,6 @@
 name: Extrair touch do V22
 on:
   workflow_dispatch:
-    inputs:
-      link_do_zip:
-        description: "Link do zip com vendor.new.dat.br + vendor.transfer.list"
-        required: false
-        type: string
 permissions:
   contents: write
 jobs:
@@ -17,13 +12,11 @@ jobs:
           sudo apt-get update -qq
           sudo apt-get install -y -qq brotli e2fsprogs python3-pip unzip file
           python3 -m pip install --quiet gdown
-      - env:
-          LINK_DO_ZIP: ${{ inputs.link_do_zip }}
-        run: |
+      - run: |
           set -e
           mkdir -p /tmp/vendor-v22
           cd /tmp/vendor-v22
-          gdown --fuzzy "$LINK_DO_ZIP" -O vendor-v22.zip
+          gdown "https://drive.google.com/file/d/1G9mBdUa42ASeCZZDhc21VvAnIehgFHsz/view?usp=drivesdk" -O vendor-v22.zip
           unzip -o vendor-v22.zip
           cp $(find . -name 'vendor.new.dat.br' | head -n1) /tmp/vendor.new.dat.br
           cp $(find . -name 'vendor.transfer.list' | head -n1) /tmp/vendor.transfer.list
